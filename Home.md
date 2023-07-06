@@ -1,3 +1,6 @@
+
+![image](https://github.com/yudaegam/AnimProj/assets/61501369/a0314b99-6baa-4aa7-aef1-1d7fdacb4eb4)
+
 ## 1. Win32, D3D11 랜더링 환경(프레임워크) 구축 
 [마이크로소프트 그래픽스 샘플](https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12HelloWorld) 참고하여 작성하였습니다.  
 
@@ -5,7 +8,7 @@
 ASF 파일은 본(뼈)의 방향과 길이와 회전 정보를 제공합니다.  
 주의할 점은, 방향과 회전 정보가 전역좌표계를 기준으로 합니다.  
 또한 위치(Translation) 정보가 따로 없어서(root만 제공), 방향과 길이 정보를 활용하여 위치 정보를 계산해야 합니다.  
-
+ASF로딩을 담당하는 ASF class 와 ASF 데이터로부터 스켈레톤 데이터
 ## 3. 양자화(Quantization)
 128bit FLOAT4 벡터를 48bit 로 압축합니다.  
 32bit float 을 15bit 로 압축합니다.  
@@ -23,6 +26,17 @@ ${1\over(16383 * \sqrt{2})} = 4.3161007213974700872907548196597e^{-5}$
 ### 정규화된 벡터에서 가장 큰 원소를 제외한 나머지 원소들의 합이 $1\over\sqrt{2}$ 보다 작거나 같은 이유
 ![image](https://github.com/yudaegam/AnimProj/assets/61501369/6d2fac6f-0023-46de-9d7c-e9e9e147318b)
  
+### 양자화 구현 주요사항
+- 48bit 크기의 자료구조를 따로 두지 않습니다.  
+- 양자화된 값을 임시로 저장하거나 매개변수에 저장할 때 uint64_t 를 활용합니다.
+- 양자화된 값을 48bit 크기에 딱 맞게 저장할 때는 uint16_t 3개짜리 배열을 사용합니다.
 
 
+```c++
+uint16_t _v[3] = {};
 
+void setQuantized(uint64_t quantized)
+{
+	std::memcpy(_v, &reinterpret_cast<uint16_t*>(&quantized)[1], 6);
+}
+```
