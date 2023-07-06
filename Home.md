@@ -8,7 +8,43 @@
 ASF 파일은 본(뼈)의 방향과 길이와 회전 정보를 제공합니다.  
 주의할 점은, 방향과 회전 정보가 전역좌표계를 기준으로 합니다.  
 또한 위치(Translation) 정보가 따로 없어서(root만 제공), 방향과 길이 정보를 활용하여 위치 정보를 계산해야 합니다.  
-ASF로딩을 담당하는 ASF class 와 ASF 데이터로부터 스켈레톤 데이터
+
+### 주요 구현사항
+```c++
+struct Bone
+{
+	// quaternion;
+	DirectX::XMFLOAT4	rotation	= { 0.0f, 0.0f, 0.0f, 1.0f };
+
+	// direction * length * unit_length;
+	DirectX::XMFLOAT4	direction	= {};
+};
+
+// class Skeleton
+private:
+	// contain bone data
+	std::vector<Skeleton::Bone>	_boneList;
+
+	// indices of parent bone
+	std::vector<std::uint8_t>	_parentList;
+
+	// sorted indices of bone along depth first search
+	std::vector<std::uint8_t>	_DFSPath;
+
+// class Animation
+private:
+	size_t _boneCount	= 0;
+	size_t _frameCount	= 0;
+
+	// represent two dimensional array from
+	// 1. frame index
+	// 2. bone index
+	std::vector<DirectX::XMFLOAT4> _rotations;
+	std::vector<DirectX::XMFLOAT4> _positions;
+
+```
+
+
 ## 3. 양자화(Quantization)
 128bit FLOAT4 벡터를 48bit 로 압축합니다.  
 32bit float 을 15bit 로 압축합니다.  
@@ -24,6 +60,11 @@ ASF로딩을 담당하는 ASF class 와 ASF 데이터로부터 스켈레톤 데�
 ${1\over(2^{14} * \sqrt{2})} = 4.3161007213974700872907548196597e^{-5}$
 
 ### 정규화된 벡터에서 가장 큰 원소를 제외한 나머지 원소들의 합이 $1\over\sqrt{2}$ 보다 작거나 같은 이유
+$x^2 +y^2 + z^2 + w^2 = 1$ 에서  
+예를 들어 x 가 가장 큰 원소라고 가정하고  
+나머지 원소들의 제곱의 합을 $y^2 + z^2 + w^2 = Y^2$ 라고 둡니다.  
+그리고 $x^2 + Y^2 = 1$ 에서 원의 방정식에 의해서 이러한 성질이 성립합니다.  
+
 ![image](https://github.com/yudaegam/AnimProj/assets/61501369/6d2fac6f-0023-46de-9d7c-e9e9e147318b)
  
 ### 양자화 구현 주요사항
@@ -40,3 +81,6 @@ void setQuantized(uint64_t quantized)
 	std::memcpy(_v, &reinterpret_cast<uint16_t*>(&quantized)[1], 6);
 }
 ```
+
+## 커브 피팅, 캣멀롬 스플라인
+
