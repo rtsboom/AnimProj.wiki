@@ -2,12 +2,29 @@
 ![image](https://github.com/yudaegam/AnimProj/assets/61501369/a0314b99-6baa-4aa7-aef1-1d7fdacb4eb4)
 
 ## 1. Win32, D3D11 랜더링 환경(프레임워크) 구축 
-[마이크로소프트 그래픽스 샘플](https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12HelloWorld) 참고하여 작성하였습니다.  
+링크:https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12HelloWorld   
+마이크로소프트의 DirectX Graphics Samples 중 D3D12HelloWorld 프로젝트 참고하여 랭더링 황경을 구축하였습니다.  
 
 ## 2. ASF, AMC 파일 기반 랜더링 및 애니메이션
 ASF 파일은 본(뼈)의 방향과 길이와 회전 정보를 제공합니다.  
 주의할 점은, 방향과 회전 정보가 전역좌표계를 기준으로 합니다.  
 또한 위치(Translation) 정보가 따로 없어서(root만 제공), 방향과 길이 정보를 활용하여 위치 정보를 계산해야 합니다.  
+
+### "ASF 에서 제공하는 초기 회전정보와 방향 정보는 전역 좌표계를 기준으로 합니다." 에 대한 보충 설명
+보편적인 애니메이션의 구현은 로컬 좌표계에서의 트랜스폼 행렬을 루트 노드(조인트)까지 누적하여 곱하는 형태로 구현합니다.  
+트랜스폼 행렬(M) 은 스케일 행렬(S) * 회전행렬(R) * 이동행렬(T) 을 계산하여 구합니다.  
+즉 어떤 노드의 전역 좌표계에서의 트랜스폼 행렬(M) 은  
+해당 노드의 로컬 좌표계에서의 SRT 행렬과 부모 노드의 로컬 좌표계에서의 SRT 행렬을 곱하는 형태를 루트노드까지 누적하여 구합니다.  
+$S * R * T * S_p * R_p * T_p * ... * S_{root} * R_{root} * T_{root}$  
+위의 수식에서 모든 S, R, T 행렬은 각 노드의 로컬 좌표계 기준입니다.  
+
+그런데 ASF 에서 제공하는 각 노드의 회전과 방향 정보는 전역좌표계를 기준으로 하기 때문에  
+방향정보와 길이를 곱하여 생성한 이동 행렬은 전역 좌표계를 기준으로한 각 노드의 평행이동을 의미합니다.  
+$v = dir * length * unit_length$
+따라서 중간에 회전행렬을 곱하지 않고 이동행렬만 누적해야 스켈레톤을 올바르게 랜더링할 수 있습니다.  
+
+
+
 
 ### 주요 구현사항
 ```c++
