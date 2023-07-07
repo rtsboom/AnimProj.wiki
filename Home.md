@@ -132,13 +132,67 @@ DirectXMath 라이브러리의 XMVectorCatmullRom 함수를 활용하여 캣멀�
 추후 알고리즘을 개선하면서 수정할 예정입니다. 
 
 ### 문제점
-1. 제외된 프레임을 보간하여 애니메이션을 재생할 수 있는 기능을 구현하여야 합니다.(가장 시급한 문제)    
+1. 제외된 프레임을 보간하여 애니메이션을 재생할 수 있는 기능을 구현하여야 합니다. (진행 중)    
 2. 적합한 임계값(threshold) 를 찾아야 합니다.  
    직접 임계값을 수정하면서 애니메이션이 어떻게 변화하는지 관찰할 수 있는 인터페이스가 필요합니다.  
 3. 가장 큰 오차값이 발생하는 구간을 찾는 알고리즘을 단순 순회로 구현하고 있어 상당히 속도가 느립니다.  
    구간마다 오차값을 저장해놓고, 컨트롤 포인트가 추가되면서 영향을 받는 구간만 업데이트 하는 식의 접근을 시도할 생각입니다.
 
+## CompressedFrame (CACHE-FRIENDLY DATA ORGANIZATION)
+커브 피팅 이후 생성된 컨트롤 포인트의 배열에 기반하여  
+CompressedFrame 데이터를 생성합니다.  
+CompressedFrame 데이터는 라이엇 게임즈에서 제공하는 정보와 동일하게 설정하였습니다.  
+CompressedFrame 을 활용하여 애니메이션을 재생하는 기능을 현재 구현 중에 있습니다.  
 
+```c++
+std::vector<CompressedFrame> frames;
+frames.reserve(controlPoints.size());
+
+for (size_t p : controlPoints)
+{
+	CompressedFrame frame = {};
+	frame.setChannelType(ChannelType::Rotation);
+	frame.setJointIndex(static_cast<uint16_t>(boneIndex));
+	frame.setKeyTime(static_cast<uint16_t>(p));
+	frame.setQuantized(Quantization::quantize(pAnimation->getRotation(p, boneIndex)));
+
+	frames.push_back(frame);
+}
+```
+
+```c++
+enum class ChannelType : uint16_t
+{
+	Scale, Rotation, Translation, Direction
+};
+
+class CompressedFrame
+{
+public:
+	CompressedFrame();
+	~CompressedFrame() = default;
+
+	void			setChannelType(ChannelType type);
+	ChannelType		getChannelType()					const;
+
+	void			setJointIndex(uint16_t jointIndex);
+	uint16_t		getJointIndex()						const;
+
+	void			setKeyTime(uint16_t keyTime);
+	uint16_t		getKeyTime()						const;
+
+	void			setQuantized(uint64_t quantized);
+	uint64_t		getQuantized()						const;
+
+private:
+	uint16_t _keyTime	= 0;		// The time interval is 1/120 second. 
+	uint16_t _jointIndex	= 0;		// Most significant two bits of this 8bit index contains channel type info.
+
+	// Payload, which can be a quantized 3d vector or a quantized quaternion
+	// depending on what type of channel this data belongs to
+	uint16_t _v[3]			= {};
+};
+```
 
 
 
