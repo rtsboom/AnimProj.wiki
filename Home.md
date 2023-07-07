@@ -20,8 +20,12 @@ $S * R * T * S_p * R_p * T_p * ... * S_{root} * R_{root} * T_{root}$
 
 그런데 ASF 에서 제공하는 각 노드의 회전과 방향 정보는 전역좌표계를 기준으로 하기 때문에  
 방향정보와 길이를 곱하여 생성한 이동 행렬은 전역 좌표계를 기준으로한 각 노드의 평행이동을 의미합니다.  
-$v = dir * length * unit_length$
+v = dir * length * unit_length  
+T = TranslationFromVector(v)  
+
 따라서 중간에 회전행렬을 곱하지 않고 이동행렬만 누적해야 스켈레톤을 올바르게 랜더링할 수 있습니다.  
+$R * T * T_p * ... * T_{root}$  
+위의 수식의 모든 행렬은 전역 좌표계 기준입니다.  
 
 
 
