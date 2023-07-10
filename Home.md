@@ -1,5 +1,5 @@
 
-![image](https://github.com/yudaegam/AnimProj/assets/61501369/a0314b99-6baa-4aa7-aef1-1d7fdacb4eb4)
+![result2023-07-10 101535](https://github.com/yudaegam/AnimProj/assets/61501369/e162e1e9-908d-4775-ba2e-44443f19e2d2)
 
 ## 1. Win32, D3D11 랜더링 환경(프레임워크) 구축 
 링크:https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12HelloWorld   
