@@ -60,4 +60,18 @@ private:
 	std::vector<BoneAnimation>		_boneAnimation;
 };
 ```
+```c++
+class AnimationController : public IAnimationController
+{
+
+public:
+	AnimationController(const Animation* animation);
+	~AnimationController() = default;
+
+	void update(float deltaTime)	override;
+	DirectX::XMVECTOR getBoneRotation(size_t boneIndex, uint32_t offset = 0) const override;
+private:
+	const Animation*				_animation		= nullptr;
+};
+```
 
