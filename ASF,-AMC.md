@@ -9,3 +9,4 @@ ASF 의 본데이터 섹션에서 제공하는 Rotation(Axis) 정보는 Pre-Rota
 1. 해당 본의 로컬 좌표계에서의 Translation 을 계산합니다.  
 ![t_pose](https://github.com/yudaegam/AnimProj/assets/61501369/1266d608-9d8f-4694-9927-c02a0b5fb7d3)
 ![overlapped_hand_joint](https://github.com/yudaegam/AnimProj/assets/61501369/014b3461-5904-4fdf-b532-e20d8582a81e)
+![animation](https://github.com/yudaegam/AnimProj/assets/61501369/24cb0154-1e25-4302-8cff-412c3cef3d75)
