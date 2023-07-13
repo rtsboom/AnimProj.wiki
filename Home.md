@@ -1,11 +1,11 @@
 
 ![result2023-07-10 101535](https://github.com/yudaegam/AnimProj/assets/61501369/e162e1e9-908d-4775-ba2e-44443f19e2d2)
 
-## 1. Win32, D3D11 랜더링 환경(프레임워크) 구축 
+## Win32, D3D11 랜더링 환경(프레임워크) 구축 
 링크:https://github.com/microsoft/DirectX-Graphics-Samples/tree/master/Samples/Desktop/D3D12HelloWorld   
 마이크로소프트의 DirectX Graphics Samples 중 D3D12HelloWorld 프로젝트 참고하여 랭더링 황경을 구축하였습니다.  
 
-## 2. ASF, AMC 파일 기반 랜더링 및 애니메이션
+## ASF, AMC 파일 기반 랜더링 및 애니메이션
 ### ASF
 ASF 파일은 본(뼈)의 방향과 길이와 회전 정보를 제공합니다.  
 주의할 점은, 방향과 회전 정보가 전역좌표계를 기준으로 합니다.  
@@ -56,43 +56,11 @@ $M =  T  *  T_p  * ... *  T_{root}$
 와 같은 결과를 보이고 있음을 알 수 있습니다.
 
 
-### 주요 구현사항
-```c++
-struct Bone
-{
-	// quaternion;
-	DirectX::XMFLOAT4	rotation	= { 0.0f, 0.0f, 0.0f, 1.0f };
-
-	// direction * length * unit_length;
-	DirectX::XMFLOAT4	direction	= {};
-};
-
-// class Skeleton
-private:
-	// contain bone data
-	std::vector<Skeleton::Bone>	_boneList;
-
-	// indices of parent bone
-	std::vector<std::uint8_t>	_parentList;
-
-	// sorted indices of bone along depth first search
-	std::vector<std::uint8_t>	_DFSPath;
-
-// class Animation
-private:
-	size_t _boneCount	= 0;
-	size_t _frameCount	= 0;
-
-	// represent two dimensional array from
-	// 1. frame index
-	// 2. bone index
-	std::vector<DirectX::XMFLOAT4> _rotations;
-	std::vector<DirectX::XMFLOAT4> _positions;
 
 ```
 
 
-## 3. 양자화(Quantization)
+## 양자화(Quantization)
 링크 : https://technology.riotgames.com/news/compressing-skeletal-animation-data  
 128bit FLOAT4 벡터를 48bit 로 압축합니다.  
 32bit float 을 15bit 로 압축합니다.  
@@ -129,77 +97,5 @@ void setQuantized(uint64_t quantized)
 	std::memcpy(_v, &reinterpret_cast<uint16_t*>(&quantized)[1], 6);
 }
 ```
-
-## 커브 피팅, 캣멀롬 스플라인(진행 중)
-DirectXMath 라이브러리의 XMVectorCatmullRom 함수를 활용하여 캣멀롬 스플라인을 계산합니다.  
-최종적으로 컨트롤 포인트의 배열을 (선별된 애니메이션 프레임) 반환하는 것이 목표입니다.  
-컨트롤 포인트 사이 구간의 오차값을 계산하여 가장 큰 오차값을 가지는 구간에 컨트롤 포인트를 추가합니다.  
-라이엇게임즈에서 제공한 정보에서는 해당 구간의 정중앙에 컨트롤 포인트를 추가한다고 설명합니다.  
-저는 일단 가장 큰 오차값이 발생하는 그 프레임에 컨트롤 포인트를 추가하도록 구현하였습니다.  
-추후 알고리즘을 개선하면서 수정할 예정입니다. 
-
-### 문제점
-1. 제외된 프레임을 보간하여 애니메이션을 재생할 수 있는 기능을 구현하여야 합니다. (진행 중)    
-2. 적합한 임계값(threshold) 를 찾아야 합니다.  
-   직접 임계값을 수정하면서 애니메이션이 어떻게 변화하는지 관찰할 수 있는 인터페이스가 필요합니다.  
-3. 가장 큰 오차값이 발생하는 구간을 찾는 알고리즘을 단순 순회로 구현하고 있어 상당히 속도가 느립니다.  
-   구간마다 오차값을 저장해놓고, 컨트롤 포인트가 추가되면서 영향을 받는 구간만 업데이트 하는 식의 접근을 시도할 생각입니다.
-
-## CompressedFrame (CACHE-FRIENDLY DATA ORGANIZATION)
-커브 피팅 이후 생성된 컨트롤 포인트의 배열에 기반하여  
-CompressedFrame 데이터를 생성합니다.  
-CompressedFrame 데이터는 라이엇 게임즈에서 제공하는 정보와 동일하게 설정하였습니다.  
-CompressedFrame 을 활용하여 애니메이션을 재생하는 기능을 현재 구현 중에 있습니다.  
-
-```c++
-std::vector<CompressedFrame> frames;
-frames.reserve(controlPoints.size());
-
-for (size_t p : controlPoints)
-{
-	CompressedFrame frame = {};
-	frame.setChannelType(ChannelType::Rotation);
-	frame.setJointIndex(static_cast<uint16_t>(boneIndex));
-	frame.setKeyTime(static_cast<uint16_t>(p));
-	frame.setQuantized(Quantization::quantize(pAnimation->getRotation(p, boneIndex)));
-
-	frames.push_back(frame);
-}
-```
-
-```c++
-enum class ChannelType : uint16_t
-{
-	Scale, Rotation, Translation, Direction
-};
-
-class CompressedFrame
-{
-public:
-	CompressedFrame();
-	~CompressedFrame() = default;
-
-	void			setChannelType(ChannelType type);
-	ChannelType		getChannelType()					const;
-
-	void			setJointIndex(uint16_t jointIndex);
-	uint16_t		getJointIndex()						const;
-
-	void			setKeyTime(uint16_t keyTime);
-	uint16_t		getKeyTime()						const;
-
-	void			setQuantized(uint64_t quantized);
-	uint64_t		getQuantized()						const;
-
-private:
-	uint16_t _keyTime	= 0;		// The time interval is 1/120 second. 
-	uint16_t _jointIndex	= 0;		// Most significant two bits of this 8bit index contains channel type info.
-
-	// Payload, which can be a quantized 3d vector or a quantized quaternion
-	// depending on what type of channel this data belongs to
-	uint16_t _v[3]			= {};
-};
-```
-
 
 
