@@ -91,7 +91,6 @@ protected:
 ```c++
 class AnimationController : public IAnimationController
 {
-
 public:
 	AnimationController(const Animation* animation);
 	~AnimationController() = default;
@@ -99,7 +98,7 @@ public:
 	void update(float deltaTime)	override;
 	DirectX::XMVECTOR getBoneRotation(size_t boneIndex, uint32_t offset = 0) const override;
 private:
-	const Animation*		_animation		= nullptr;
+	const Animation*	_animation	= nullptr;
 };
 ```
 ```c++
@@ -117,6 +116,6 @@ private:
 	const Animation*	_baseAnimation	= nullptr;
 	const Animation*	_blendAnimation	= nullptr;
 
-	float			_blendSync		= 1.0f;
+	float			_blendSync	= 1.0f;
 };
 ```
