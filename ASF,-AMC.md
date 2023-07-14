@@ -7,8 +7,8 @@ ASF 의 본데이터 섹션에서 제공하는 Rotation(Axis) 정보는 Pre-Rota
 
 따라서 올바른 S, R, T 행렬을 구하고 본의 로컬 스페이스에서의 트렌스폼 행렬을 구하기 위하여 일련의 작업이 필요합니다.  
 1. 각 본의 전역 좌표계 기준의 Translation 을 로컬 좌표계 기준의 Translation 으로 변환합니다.  
-$dir_{local} R_{global} = dir_{global}$  
-$dir_{local} = dir_{global} R_{global}^{-1}$
+$Dir_{local} R_{global} = Dir_{global}$  
+$Dir_{local} = Dir_{global} R_{global}^{-1}$
 
 2. 각 본의 전역 좌표계 기준의 Rotation 을 로컬 좌표계 기준의 Rotation 으로  변환합니다.  
 $R_{global} = R_{local} R_{Pglobal}$  
