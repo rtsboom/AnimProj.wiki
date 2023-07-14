@@ -6,9 +6,19 @@ ASF 의 본데이터 섹션에서 제공하는 Rotation(Axis) 정보는 Pre-Rota
 다시 말하면 부모 본의 Rotation 라고 할 수 있습니다.  
 
 따라서 올바른 S, R, T 행렬을 구하고 본의 로컬 스페이스에서의 트렌스폼 행렬을 구하기 위하여 일련의 작업이 필요합니다.  
-1. 해당 본의 전역 좌표계 기준의 Translation 을 로컬 좌표계 기준의 Translation 으로 변환합니다.
+1. 각 본의 전역 좌표계 기준의 Translation 을 로컬 좌표계 기준의 Translation 으로 변환합니다.  
+$T_{local} R_{global} = T_{global}$  
+$T_{local} = T_{global} R_{global}^{-1}$
 
-$ T_{local} R_{global} = T_{global} $
+2. 각 본의 전역 좌표계 기준의 Rotation 을 로컬 좌표계 기준의 Rotation 으로  변환합니다.  
+$R_{global} = R_{local} R_{Pglobal}$  
+$R_{local} = R_{global} R_{Pglobal}^{-1}$
+
+3. 로컬 좌표계 기준의 Rotation 을 부모 본으로 전달합니다.
+4. 3번 과정에서 부모가 자식을 여러개 가지는 경우, 더미 본을 추가합니다.
+
+![Inkedimage006](https://github.com/yudaegam/AnimProj/assets/61501369/82291c33-4655-483c-98ab-79d61e345763)
+
 
 
 
