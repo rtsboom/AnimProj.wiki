@@ -1,3 +1,4 @@
+## 스켈레톤
 ```c++
 	class Skeleton
 	{
@@ -21,7 +22,7 @@
 		std::vector<std::uint8_t>		_boneHierarchy;
 	};
 ```
-
+## 애니메이션
 ```c++
 class Animation
 {
@@ -60,6 +61,33 @@ private:
 	std::vector<BoneAnimation>		_boneAnimation;
 };
 ```
+애니메이션 컨트롤러(플레이어)
+```c++
+class IAnimationController
+{
+public:
+	IAnimationController() = default;
+	virtual ~IAnimationController() = default;
+
+	virtual void			update(float deltaTime);
+	virtual DirectX::XMVECTOR	getBoneRotation(size_t boneIndex, uint32_t offset = 0) const abstract;
+
+
+	void play();
+	void pause();
+	void reset();
+	void setCyclic(bool onoff);
+	bool isRunning() const;
+	void addBlendWeight(float weight);
+
+protected:
+	bool				_isRunning	= true;
+	bool				_isCyclic	= true;
+	float				_runningTime	= 0.0f;
+	float				_blendWeight	= 0.0f;
+	std::vector<DirectX::XMVECTOR>	_rotations;
+};
+```
 ```c++
 class AnimationController : public IAnimationController
 {
@@ -82,7 +110,6 @@ public:
 	~AnimationBlender() = default;
 
 	void update(float deltaTime)override;
-	void addBlendWeight(float weight);
 
 	DirectX::XMVECTOR getBoneRotation(size_t boneIndex, uint32_t offset = 0) const override;
 
@@ -90,7 +117,6 @@ private:
 	const Animation*	_baseAnimation	= nullptr;
 	const Animation*	_blendAnimation	= nullptr;
 
-	float			_blendWeight	= 0.5f;
 	float			_blendSync		= 1.0f;
 };
 ```
