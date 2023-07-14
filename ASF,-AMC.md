@@ -17,13 +17,9 @@ $R_{local} = R_{global} R_{Pglobal}^{-1}$
 3. 로컬 좌표계 기준의 Rotation 을 부모 본으로 전달합니다.
 4. 3번 과정에서 부모가 자식을 여러개 가지는 경우, 더미 본을 추가합니다.
 
+또한 AMC 데이터도 마찬가지로 자식 본의 Rotation 을 부모 본으로 전달해야 합니다.
+
 ![Inkedimage006](https://github.com/yudaegam/AnimProj/assets/61501369/82291c33-4655-483c-98ab-79d61e345763)
-
-
-
-
-
-![t_pose](https://github.com/yudaegam/AnimProj/assets/61501369/1266d608-9d8f-4694-9927-c02a0b5fb7d3)
 
 
 ![hand](https://github.com/yudaegam/AnimProj/assets/61501369/55ce8f68-66d1-4822-a1e3-118253e20a61)
@@ -58,11 +54,10 @@ for (size_t boneIndex : _boneHierarchy)
 		const size_t dummyBoneIndex = _boneRotations.size();
 		newHierarchy.push_back(static_cast<uint8_t>(dummyBoneIndex));
 		_parentList[childIndex] = static_cast<uint8_t>(dummyBoneIndex);
+		_parentList.push_back(static_cast<uint8_t>(boneIndex));
 
 		_boneRotations.push_back(correctRotations[childIndex]);
 		_boneTranslations.emplace_back();
-
-		_parentList.push_back(static_cast<uint8_t>(boneIndex));
 	}
 }
 
