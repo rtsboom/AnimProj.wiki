@@ -61,7 +61,7 @@ private:
 	std::vector<BoneAnimation>		_boneAnimation;
 };
 ```
-애니메이션 컨트롤러(플레이어)
+## 애니메이션 컨트롤러(플레이어)
 ```c++
 class IAnimationController
 {
@@ -119,3 +119,8 @@ private:
 	float			_blendSync	= 1.0f;
 };
 ```
+### Idle to Walk
+![IdleWalk](https://github.com/yudaegam/AnimProj/assets/61501369/db373ccd-4081-4a4d-b7b0-2c9d7453510f)
+### Walk to Run
+![WalkRun](https://github.com/yudaegam/AnimProj/assets/61501369/4e685500-0e06-41b4-972e-cb934291c422)
+
