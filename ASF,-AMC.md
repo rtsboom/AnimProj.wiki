@@ -30,3 +30,41 @@ $R_{local} = R_{global} R_{Pglobal}^{-1}$
 
 
 
+```c++
+std::vector<uint8_t> newHierarchy;
+for (size_t boneIndex : _boneHierarchy)
+{
+	_boneRotations[boneIndex] = XMFLOAT4{ 0.f, 0.f, 0.f, 1.f };
+
+	newHierarchy.push_back(static_cast<uint8_t>(boneIndex));
+
+	// find all children of this bone
+	std::vector<size_t> childs;
+	auto it = _parentList.begin();
+	while ((it = std::find(it, _parentList.end(), static_cast<uint8_t>(boneIndex))) != _parentList.end())
+	{
+		childs.push_back(std::distance(_parentList.begin(), it));
+		it++;
+	}
+
+	if (childs.size() == 1)
+	{
+		_boneRotations[boneIndex] = correctRotations[childs.front()];
+		continue;
+	}
+
+	for (size_t childIndex : childs)
+	{
+		const size_t dummyBoneIndex = _boneRotations.size();
+		newHierarchy.push_back(static_cast<uint8_t>(dummyBoneIndex));
+		_parentList[childIndex] = static_cast<uint8_t>(dummyBoneIndex);
+
+		_boneRotations.push_back(correctRotations[childIndex]);
+		_boneTranslations.emplace_back();
+
+		_parentList.push_back(static_cast<uint8_t>(boneIndex));
+	}
+}
+
+_boneHierarchy = newHierarchy;
+```
