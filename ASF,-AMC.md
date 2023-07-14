@@ -5,7 +5,7 @@ AMC 에서 제공하는 데이터는 로컬좌표계를 기준으로 합니다.
 ASF 의 본데이터 섹션에서 제공하는 Rotation(Axis) 정보는 Pre-Rotation 입니다.  
 다시 말하면 부모 본의 Rotation 라고 할 수 있습니다.  
 
-따라서 올바른 S, R, T 행렬을 구하고 본의 로컬 스페이스에서의 트렌스폼 행렬을 구하기 위하여 일련의 작업이 필요합니다.  
+따라서 올바른 본의 로컬 좌표계 기준의 트렌스폼 행렬을 구하기 위하여 일련의 작업이 필요합니다.  
 1. 각 본의 전역 좌표계 기준의 Translation 을 로컬 좌표계 기준의 Translation 으로 변환합니다.  
 $Dir_{local} R_{global} = Dir_{global}$  
 $Dir_{local} = Dir_{global} R_{global}^{-1}$
