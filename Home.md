@@ -55,11 +55,6 @@ $M =  T  *  T_p  * ... *  T_{root}$
 "중간에 회전행렬을 곱하지 않고 이동행렬만 누적해야 스켈레톤을 올바르게 랜더링할 수 있습니다."  
 와 같은 결과를 보이고 있음을 알 수 있습니다.
 
-
-
-```
-
-
 ## 양자화(Quantization)
 링크 : https://technology.riotgames.com/news/compressing-skeletal-animation-data  
 128bit FLOAT4 벡터를 48bit 로 압축합니다.  
