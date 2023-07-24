@@ -27,8 +27,8 @@ std::vector<BoneAnimation> _boneAnimations;
 ```c++
 class CompressedFrame
 {
+	uint16_t _trackIDs	= 0;		
 	uint16_t _keyTime	= 0;
-	uint16_t _jointIndex	= 0;		
 	uint16_t _v[3]		= {};
 };
 ```
@@ -39,7 +39,7 @@ class CompressedFrame
  나머지 3비트는 쿼터니언의 가장 큰 원소의 자리와 부호를 저장하기 위해 사용합니다.  
 
 ## 개선 방향  
-### 본과 애니메이션 타입마다 트랙을 가지는 것이 아니라 하나의 트랙이 모든 본에 대한 애니메이션 정보를 가지도록 구현합니다.  
+### 본과 애니메이션 타입마다 트랙을 가지는 것이 아니라 하나의 트랙이 모든 애니메이션 키프레임을 가지도록 구현합니다.  
 ```c++
 class CompactAnimation
 {
@@ -48,17 +48,18 @@ class CompactAnimation
   std::vector<AnimationTrackHeader>		_trackHeaders;
 }
 ```
-
-2. 키프레임을 64비트 구조체로 만듭니다.  
+### 키프레임을 64비트 구조체로 만듭니다.  
+ 키프레임 구조체에서 트랙(본) ID 정보를 제거합니다.  
+ 트랙ID 정보는 다른 배열에 따로 저장합니다.  
  캐시 라인 정렬로 인한 성능향상을 기대할 수 있습니다.  
 
+### 쿼터니언 압축 개선  
+ 쿼터니언의 각 원소를 저장하는데 16비트, half 를 사용합니다.  
+ 이로써 백터(스케일, 트렌지션), 쿼터니언 모두 half 를 사용합니다.
+ DirectXMath 라이브러리의 도움을 받아 half -> float, float -> half 변환에 SIMD 활용이 가능합니다.  
 
-3. 쿼터니언 압축 개선   
- 쿼터니언의 각 원소를 저장하는데 16비트를 사용합니다.  
  쿼터니언의 가장 큰 원소의 자리와 부호를 위한 3비트를 key time 에 저장합니다.  
- 애니메이션의 FPS 는 120 이고, 13비트로 0 ~ 8,191 까지의 수를 표현할 수 있으니 68초 가량의 애니메이션까지 저장할 수 있습니다.  
-
- 
+ 애니메이션의 FPS 는 120 이고, 13비트로 0 ~ 8,191 까지의 수를 표현할 수 있으니 68초 가량의 애니메이션까지 저장할 수 있습니다.   
 
 ```c++
 struct CompactKeyframe
@@ -91,9 +92,9 @@ struct CompactKeyframe
 
 
 ## 결과
-1. 애니메이션 임포트 후, 상체 애니메이션과 하체 애니메이션을 구분하여 생성  
-
- 
+1. 애니메이션 임포트 후, 컴팩트한 상하체 애니메이션을 생성할 수 있습니다.  
+2. 개선에 대한 성능 향상을 측정하고자 하였으나 실패하였습니다.  
+  
 
 https://github.com/yudaegam/AnimProj/assets/61501369/e9d2426b-c504-477b-a0ef-cc0d25117fa2
 
