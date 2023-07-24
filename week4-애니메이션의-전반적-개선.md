@@ -48,3 +48,7 @@ class CompressedFrame
 1. 애니메이션 임포트 후, 상체 애니메이션과 하체 애니메이션을 구분하여 생성  
 
  
+
+https://github.com/yudaegam/AnimProj/assets/61501369/e9d2426b-c504-477b-a0ef-cc0d25117fa2
+
+
