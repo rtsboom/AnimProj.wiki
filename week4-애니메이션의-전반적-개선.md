@@ -33,7 +33,7 @@ class CompressedFrame
 ```
 5. 쿼터니언 압축(Quantization) 방식의 개선이 필요합니다.  
  기존 방식  
- ![image](https://github.com/yudaegam/AnimProj/assets/61501369/8cc5793f-0a5b-4592-93d9-d5e1c3c1d1cc)
+ ![image](https://github.com/yudaegam/AnimProj/assets/61501369/8cc5793f-0a5b-4592-93d9-d5e1c3c1d1cc)  
  쿼터니언의 하나의 원소를 저장하는데 15비트를 사용합니다. 
 
 ## 개선 방향  
