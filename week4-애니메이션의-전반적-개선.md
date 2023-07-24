@@ -52,6 +52,26 @@ class CompactAnimation
  키프레임 구조체에서 트랙(본) ID 정보를 제거합니다.  
  트랙ID 정보는 다른 배열에 따로 저장합니다.  
  캐시 라인 정렬로 인한 성능향상을 기대할 수 있습니다.  
+ 키프레임을 그대로 컨트롤 포인트로 활용할 수 있습니다.  
+ 
+```c++
+while (_cursor < _animation.getKeyframes().size())
+{
+	uint16_t trackID = _animation.getTrackIDs()[_cursor];
+	auto& controlPoints = _activeKeys[trackID];
+	if (controlPoints[2].keytime < elipsedFrame)
+	{
+		controlPoints[0] = controlPoints[1];
+		controlPoints[1] = controlPoints[2];
+		controlPoints[2] = controlPoints[3];
+		controlPoints[3] = _animation.getKeyframes()[_cursor];
+		
+		_cursor++;
+	}
+	else
+		break;
+}
+```
 
 ### 쿼터니언 압축 개선  
  쿼터니언의 각 원소를 저장하는데 16비트, half 를 사용합니다.  
