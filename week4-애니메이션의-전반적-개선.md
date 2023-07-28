@@ -113,8 +113,6 @@ struct CompactKeyframe
 
 ## 결과
 1. 애니메이션 임포트 후, 컴팩트한 상하체 애니메이션을 생성할 수 있습니다.  
-2. 개선에 대한 성능 향상을 측정하고자 하였으나 실패하였습니다.  
-  
 
 https://github.com/yudaegam/AnimProj/assets/61501369/e9d2426b-c504-477b-a0ef-cc0d25117fa2
 
