@@ -11,10 +11,11 @@ https://www.ryanjuckett.com/analytic-two-bone-ik-in-2d/
 - 이러한 솔루션은 타겟 위치가 조인트 3개와 같은 평면에 있다고 가정하거나  
  회전 축(노말 벡터)을 고정해놓고 특정 평면에 점 4개를 투영시켜놓고 계산하는 방식으로 동작합니다.  
 - 따라서 기계적인 움직임을 표현하는데는 쓸 수 있으나 인체의 움직임을 표현하는데 적합하진 않습니다.  
-- 그런데 분명 상용 엔진에서 사람 캐릭터에 Two Bone IK 를 적용하였는데 이건 뭘까? 다른 방법이 있을 것같다.  
+- 그런데 분명 상용 엔진에서 사람 캐릭터에 Two Bone IK 를 적용하였는데 이건 뭘까? 다른 방법이 있을 것이다.  
 
 ### 해결 방법
 https://theorangeduck.com/page/simple-two-joint#
+![image](https://github.com/yudaegam/AnimProj/assets/61501369/19a6c56f-a500-451b-9d5e-e3392b702df9)
 
 
 
