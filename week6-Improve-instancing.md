@@ -40,11 +40,11 @@ https://github.com/yudaegam/AnimProj/assets/61501369/de702b7b-6044-4075-9a71-d9f
 		void setPosition(float x, float y, float z);
 
 	public:
-		float								_moveTime				= 0.0f;
-		float								_jumpTime				= 0.0f;
-		float								_attackTime				= 0.0f;
-		bool								_isMoving				= false;
-		bool								_isJumping				= false;
+		float								_moveTime			= 0.0f;
+		float								_jumpTime			= 0.0f;
+		float								_attackTime			= 0.0f;
+		bool								_isMoving			= false;
+		bool								_isJumping			= false;
 		bool								_isAttacking			= false;
 
 	public:
@@ -90,7 +90,7 @@ https://github.com/yudaegam/AnimProj/assets/61501369/de702b7b-6044-4075-9a71-d9f
 		SkeletonRenderingSystem();
 		~SkeletonRenderingSystem();
 		SkeletonRenderingSystem(SkeletonRenderingSystem const&)	= delete;
-		SkeletonRenderingSystem(SkeletonRenderingSystem&&)		= delete;
+		SkeletonRenderingSystem(SkeletonRenderingSystem&&)	= delete;
 
 	public:
 		void update(ID3D11Device* device, ID3D11DeviceContext* deviceContext);
@@ -99,7 +99,9 @@ https://github.com/yudaegam/AnimProj/assets/61501369/de702b7b-6044-4075-9a71-d9f
 	private:
 		std::vector<ComPtr<ID3D11Buffer>>	_boneWorldCBuffers;
 		std::vector<ComPtr<ID3D11Buffer>>	_boneToBoneWorldCBuffers;
-
-	private:
 	};
 ```
+
+## 한계 및 고려사항
+- 컴포넌트마다 중복되는 코드가 발생합니다. (스태틱 변수들)  
+ 탬플릿을 하드하게 사용해야 합니다. 탬플릿을 사용한다는 느낌을 넘어서 메타프로그래밍이 되어버립니다.  
