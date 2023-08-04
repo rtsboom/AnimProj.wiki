@@ -18,6 +18,88 @@ https://github.com/yudaegam/AnimProj/assets/61501369/de702b7b-6044-4075-9a71-d9f
 - OOP 를 포기하고, 완전히 데이터 중심적으로 개발(Data Oriented Design)한다면 쉽게 구현할 수 있습니다.  
  그러나 게임엔진과 거리가 멀어집니다.  
 
-- 캐릭터가 컴포넌트를 가지는 구조를 유지한 채로 매트릭스만 컴팩트한 상태를 만들자.  
+- 캐릭터가 컴포넌트를 가지는 구조를 유지한 채(게임엔진의 성질을 유지한 채) 매트릭스만 컴팩트한 상태를 만들자.  
+- 컴포넌트 단계에서 sparse-dense array 구조를 도입(ECS 아키택처, [entt](https://skypjack.github.io/2020-08-02-ecs-baf-part-9/) 라이브러리에서 사용하는 방식)  
 
 
+```c++
+	class Character
+	{
+	public:
+		Character(ID3D11Device* device);
+		Character(Character& other) = delete;
+		Character(Character&& other) noexcept;
+		~Character();
+
+		Character& operator=(Character const& other) = delete;
+		Character& operator=(Character&& other) noexcept;
+
+	public:
+		void update(float deltaTime, ID3D11DeviceContext* deviceContext);
+		void processInput(float deltaTime);
+		void setPosition(float x, float y, float z);
+
+	public:
+		float								_moveTime				= 0.0f;
+		float								_jumpTime				= 0.0f;
+		float								_attackTime				= 0.0f;
+		bool								_isMoving				= false;
+		bool								_isJumping				= false;
+		bool								_isAttacking			= false;
+
+	public:
+		SkeletonComponent*			_skeletonComp;
+		std::shared_ptr<SceneComponent>		_sceneComp;
+		std::shared_ptr<AnimationComponent>	_animationComp;
+	};
+```
+
+```c++
+	class SkeletonComponent
+	{
+		friend class SkeletonRenderingSystem;
+	public:
+		~SkeletonComponent();
+		SkeletonComponent(const Skeleton& skeleton, DirectX::XMFLOAT4X4* boneGTs, DirectX::XMFLOAT4X4* boneToBoneGTs);
+		
+	private:
+		static std::vector<uint32_t>				_s_ownerIDs;
+		static std::vector<DirectX::XMFLOAT4X4>			_s_boneMatrixPool;
+		static std::vector<DirectX::XMFLOAT4X4>			_s_boneToBoneMatrixPool;
+		static std::vector<std::unique_ptr<SkeletonComponent>>	_s_components;
+
+	public:
+		static void create(SkeletonComponent** skeletonComp, const Skeleton& skeleton);
+		static void destroy(SkeletonComponent** skeletonComp);
+	
+	public:
+		void update(const Transform* pose, DirectX::XMVECTOR const& worldPosition, DirectX::XMVECTOR const& QWorldRotation);
+
+	private:
+		const Skeleton*					_skeleton				= nullptr;
+
+		DirectX::XMFLOAT4X4*				_boneGTs;
+		DirectX::XMFLOAT4X4*				_boneToBoneGTs;
+	};
+```
+
+```c++
+	class SkeletonRenderingSystem
+	{
+	public:
+		SkeletonRenderingSystem();
+		~SkeletonRenderingSystem();
+		SkeletonRenderingSystem(SkeletonRenderingSystem const&)	= delete;
+		SkeletonRenderingSystem(SkeletonRenderingSystem&&)		= delete;
+
+	public:
+		void update(ID3D11Device* device, ID3D11DeviceContext* deviceContext);
+		void render(ID3D11DeviceContext* deviceContext, const Mesh* boneMesh, const Mesh* boneToBoneMesh);
+
+	private:
+		std::vector<ComPtr<ID3D11Buffer>>	_boneWorldCBuffers;
+		std::vector<ComPtr<ID3D11Buffer>>	_boneToBoneWorldCBuffers;
+
+	private:
+	};
+```
