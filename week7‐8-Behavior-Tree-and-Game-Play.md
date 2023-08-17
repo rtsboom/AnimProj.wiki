@@ -36,12 +36,15 @@
 
 ## Game Play
 캐릭터 4개
+
 https://github.com/yudaegam/AnimProj/assets/61501369/cf16b096-ad7c-45ac-bda8-4d99e1a9850e
 
-느리게  
+느리게
+  
 https://github.com/yudaegam/AnimProj/assets/61501369/05a257fe-3097-4049-a4ce-8523823daa57
 
 캐릭터 400개
+
 https://github.com/yudaegam/AnimProj/assets/61501369/558ecf75-f203-43f1-9e72-9c577dd226a8
 
 
