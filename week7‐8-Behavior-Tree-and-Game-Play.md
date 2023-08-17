@@ -34,7 +34,8 @@
 - 행동트리의 노드들은 내부적으로 정보를 포함하지 않습니다. (상수 제외)
 - 행동트리의 노드들은 월드(맵), 액터(캐릭터)와 컴포넌트의 정보를 활용합니다.  
 
-![image](https://github.com/yudaegam/AnimProj/assets/61501369/fddf6333-6165-4a28-9291-cfc0429eb968)
+![image](https://github.com/yudaegam/AnimProj/assets/61501369/68542711-23cd-44a8-987c-c503ee775c1f)
+
 
 
 ## Game Play
